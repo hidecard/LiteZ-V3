@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>LiteZ Debug Counter</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .debug { background: #fff3cd; border: 1px solid #ffeaa7; padding: 10px; margin: 10px; }
+    </style>
+</head>
+<body>
+    <h1>LiteZ Debug Counter</h1>
+    <div id="app"></div>
+    <div id="debug"></div>
+
+    <script src="./LiteZ.js"></script>
+    
+    <script>
+        const appEl = document.getElementById('app');
+        const debugEl = document.getElementById('debug');
+        let count = 0;
+        let currentVNode = null;
+
+        function log(message) {
+            debugEl.innerHTML += `<div>${new Date().toLocaleTimeString()}: ${message}</div>`;
+            console.log(message);
+        }
+
+        function renderCounter() {
+            log(`Rendering counter with value: ${count}`);
+            return LiteZ.h('div', {}, [
+                LiteZ.h('h2', {}, 'Debug Counter'),
+                LiteZ.h('p', {}, `Count: ${count}`),
+                LiteZ.h('button', { 
+                    onclick: () => {
+                        log('Increment button clicked');
+                        count++;
+                        updateDisplay();
+                    }
+                }, 'Increment'),
+                LiteZ.h('button', { 
+                    onclick: () => {
+                        log('Button test - no action');
+                    }
+                }, 'Test Button')
+            ]);
+        }
+
+        function updateDisplay() {
+            log('Updating display...');
+            try {
+                const newVNode = renderCounter();
+                log('New VNode created: ' + JSON.stringify(newVNode.tag));
+                
+                if (currentVNode && appEl.firstChild) {
+                    log('Updating existing node');
+                    LiteZ.update(appEl, newVNode, currentVNode);
+                } else {
+                    log('Initial render');
+                    currentVNode = LiteZ.render(newVNode, appEl);
+                }
+                currentVNode = newVNode;
+                log('Update completed successfully');
+            } catch (error) {
+                log('Error: ' + error.message);
+            }
+        }
+
+        // Test LiteZ functions
+        log('Testing LiteZ.h function...');
+        const testNode = LiteZ.h('div', {}, 'Test node');
+        log('LiteZ.h works: ' + (testNode ? 'Yes' : 'No'));
+
+        log('Testing LiteZ.render function...');
+        const renderResult = LiteZ.render(testNode, appEl);
+        log('LiteZ.render works: ' + (renderResult ? 'Yes' : 'No'));
+
+        // Start the counter
+        updateDisplay();
+        log('Counter app initialized');
+    </script>
+</body>
+</html>
