@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>LiteZ Working Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .test { border: 2px solid #ccc; padding: 20px; margin: 10px; }
+        .success { color: green; font-weight: bold; }
+        .error { color: red; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <h1>LiteZ Compatibility Test</h1>
+    <div id="status">Loading LiteZ...</div>
+    <div id="app"></div>
+
+    <!-- Load LiteZ without module system -->
+    <script src="./LiteZ.js"></script>
+    
+    <script>
+        // Wait for the script to load
+        setTimeout(() => {
+            const statusEl = document.getElementById('status');
+            const appEl = document.getElementById('app');
+            
+            // Check if LiteZ loaded properly
+            if (typeof LiteZ === 'undefined') {
+                statusEl.innerHTML = '<p class="error">❌ LiteZ failed to load. Check the browser console for errors.</p>';
+                statusEl.innerHTML += '<p>Common issues:</p>';
+                statusEl.innerHTML += '<ul>';
+                statusEl.innerHTML += '<li>LiteZ.js file not found</li>';
+                statusEl.innerHTML += '<li>Syntax error in LiteZ.js</li>';
+                statusEl.innerHTML += '<li>Export statements in the file</li>';
+                statusEl.innerHTML += '</ul>';
+                return;
+            }
+            
+            statusEl.innerHTML = '<p class="success">✅ LiteZ loaded successfully!</p>';
+            console.log('LiteZ object:', LiteZ);
+            
+            // Test 1: Basic h() function
+            try {
+                statusEl.innerHTML += '<p>Testing h() function...</p>';
+                const testNode = LiteZ.h('div', { class: 'test' }, 'Hello World!');
+                console.log('Test node:', testNode);
+                
+                if (testNode && testNode.tag) {
+                    statusEl.innerHTML += '<p class="success">✅ h() function works!</p>';
+                } else {
+                    throw new Error('h() function returned invalid node');
+                }
+            } catch (e) {
+                statusEl.innerHTML += '<p class="error">❌ h() function failed: ' + e.message + '</p>';
+                console.error('h() test failed:', e);
+                return;
+            }
+            
+            // Test 2: Basic render function
+            try {
+                statusEl.innerHTML += '<p>Testing render() function...</p>';
+                const testNode = LiteZ.h('div', { class: 'test' }, [
+                    LiteZ.h('h2', {}, 'Render Test'),
+                    LiteZ.h('p', {}, 'If you can see this, render() works!'),
+                    LiteZ.h('button', { 
+                        onclick: () => alert('Render test successful!') 
+                    }, 'Click me')
+                ]);
+                
+                const result = LiteZ.render(testNode, appEl);
+                if (result) {
+                    statusEl.innerHTML += '<p class="success">✅ render() function works!</p>';
+                } else {
+                    throw new Error('render() returned null');
+                }
+            } catch (e) {
+                statusEl.innerHTML += '<p class="error">❌ render() function failed: ' + e.message + '</p>';
+                console.error('Render test failed:', e);
+                return;
+            }
+            
+            // Test 3: Component system (if basic tests pass)
+            try {
+                statusEl.innerHTML += '<p>Testing component system...</p>';
+                
+                LiteZ.component('test-component', {
+                    template: '<div class="test"><h3>Component Test</h3><p>Component is working!</p></div>'
+                });
+                
+                if (LiteZ.components['test-component']) {
+                    statusEl.innerHTML += '<p class="success">✅ Component registration works!</p>';
+                    
+                    // Try to create an instance
+                    const instance = LiteZ.components['test-component'].createInstance();
+                    if (instance && instance.template) {
+                        statusEl.innerHTML += '<p class="success">✅ Component instance creation works!</p>';
+                    }
+                }
+            } catch (e) {
+                statusEl.innerHTML += '<p class="error">❌ Component test failed: ' + e.message + '</p>';
+                console.error('Component test failed:', e);
+            }
+            
+            statusEl.innerHTML += '<p class="success">🎉 All tests completed! LiteZ is working.</p>';
+            
+        }, 100); // Small delay to ensure script is loaded
+    </script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>LiteZ Diagnostic</title>
+</head>
+<body>
+    <h1>LiteZ Diagnostic</h1>
+    <div id="output"></div>
+    
+    <script>
+        const output = document.getElementById('output');
+        
+        // Try to load the file and catch errors
+        const script = document.createElement('script');
+        script.src = './LiteZ.js';
+        script.onerror = function() {
+            output.innerHTML = '<p style="color: red">❌ Failed to load LiteZ.js file. Check:</p>';
+            output.innerHTML += '<ul>';
+            output.innerHTML += '<li>Is the file in the same directory?</li>';
+            output.innerHTML += '<li>Is the filename correct? (case-sensitive)</li>';
+            output.innerHTML += '<li>Does the file have syntax errors?</li>';
+            output.innerHTML += '</ul>';
+        };
+        
+        script.onload = function() {
+            if (typeof LiteZ !== 'undefined') {
+                output.innerHTML = '<p style="color: green">✅ LiteZ.js loaded successfully!</p>';
+                output.innerHTML += '<p>LiteZ version: ' + (LiteZ.version || 'unknown') + '</p>';
+            } else {
+                output.innerHTML = '<p style="color: red">❌ File loaded but LiteZ object not found.</p>';
+                output.innerHTML += '<p>Check if the file has <code>window.LiteZ = LiteZ</code> at the end.</p>';
+            }
+        };
+        
+        document.head.appendChild(script);
+    </script>
+</body>
+</html>

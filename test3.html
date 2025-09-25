@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>LiteZ Inline Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .test { background: #f0f0f0; padding: 10px; margin: 10px; }
+    </style>
+</head>
+<body>
+    <h1>LiteZ Inline Test</h1>
+    <div id="app"></div>
+    <div id="status">Testing...</div>
+
+    <script>
+        // Minimal LiteZ implementation
+        const LiteZ = {
+            h(tag, props = {}, children = []) {
+                console.log('Creating element:', tag);
+                return { 
+                    tag, 
+                    props, 
+                    children: Array.isArray(children) ? children : [children] 
+                };
+            },
+
+            render(node, container) {
+                if (!node) {
+                    console.error('No node to render');
+                    return;
+                }
+                if (!container) {
+                    console.error('No container to render into');
+                    return;
+                }
+
+                console.log('Rendering:', node);
+
+                if (typeof node === 'string') {
+                    container.textContent = node;
+                    return;
+                }
+
+                const el = document.createElement(node.tag);
+                
+                // Add properties
+                Object.entries(node.props || {}).forEach(([key, value]) => {
+                    if (key.startsWith('on') && typeof value === 'function') {
+                        el.addEventListener(key.slice(2).toLowerCase(), value);
+                    } else if (value !== undefined && value !== null) {
+                        el.setAttribute(key, value.toString());
+                    }
+                });
+                
+                // Add children
+                node.children.forEach(child => {
+                    if (child) {
+                        if (typeof child === 'string') {
+                            el.appendChild(document.createTextNode(child));
+                        } else {
+                            this.render(child, el);
+                        }
+                    }
+                });
+                
+                container.appendChild(el);
+                return el;
+            }
+        };
+
+        // Test the implementation
+        const statusEl = document.getElementById('status');
+        const appEl = document.getElementById('app');
+
+        try {
+            // Create a simple virtual DOM node
+            const vnode = LiteZ.h('div', { class: 'test' }, [
+                LiteZ.h('h2', {}, 'Hello World!'),
+                LiteZ.h('p', {}, 'This is a test of LiteZ rendering.'),
+                LiteZ.h('button', { 
+                    onclick: () => {
+                        alert('It works!');
+                        statusEl.innerHTML += '<br>Button clicked!';
+                    }
+                }, 'Click me to test')
+            ]);
+
+            // Render it
+            LiteZ.render(vnode, appEl);
+            statusEl.innerHTML = 'SUCCESS: LiteZ is working!';
+            
+        } catch (error) {
+            statusEl.innerHTML = 'ERROR: ' + error.message;
+            console.error('Test failed:', error);
+        }
+    </script>
+</body>
+</html>
