@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Animated Click Button</title>
+    <style>
+        body { text-align: center; padding: 50px; font-family: Arial; }
+        #testButton { 
+            padding: 30px; 
+            font-size: 24px; 
+            background: purple; 
+            color: white; 
+            border: none; 
+            border-radius: 15px;
+            cursor: pointer;
+            transition: transform 0.2s, background 0.3s;
+        }
+        #testButton:active {
+            transform: scale(1.1);
+        }
+    </style>
+</head>
+<body>
+    <h1>Click this animated button:</h1>
+    <div id="app"></div>
+
+    <script src="./LiteZ.js"></script>
+    <script>
+        let clicks = 0;
+        const app = document.getElementById('app');
+
+        // Function to generate random color
+        function getRandomColor() {
+            const letters = '0123456789ABCDEF';
+            let color = '#';
+            for (let i = 0; i < 6; i++) {
+                color += letters[Math.floor(Math.random() * 16)];
+            }
+            return color;
+        }
+
+        function render() {
+            const vnode = LiteZ.h('div', {}, [
+                LiteZ.h('button', { 
+                    id: 'testButton', 
+                    style: `background: ${getRandomColor()};`, 
+                }, `Clicks: ${clicks}`)
+            ]);
+
+            LiteZ.render(vnode, app);
+
+            // Add click event
+            const btn = document.getElementById('testButton');
+            if (btn) {
+                btn.onclick = () => {
+                    clicks++;
+                    render(); // Re-render with new color and count
+                };
+            }
+        }
+
+        render();
+    </script>
+</body>
+</html>

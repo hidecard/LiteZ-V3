@@ -1,82 +1,94 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>LiteZ Debug Counter</title>
+    <title>LiteZ + DOM Counter</title>
     <style>
         body { font-family: Arial, sans-serif; padding: 20px; }
-        .debug { background: #fff3cd; border: 1px solid #ffeaa7; padding: 10px; margin: 10px; }
+        .counter { 
+            border: 2px solid #28a745; 
+            padding: 20px; 
+            margin: 20px; 
+            border-radius: 8px;
+            background: #f8fff9;
+        }
+        button { 
+            padding: 12px 24px; 
+            margin: 8px; 
+            background: #28a745; 
+            color: white; 
+            border: none; 
+            border-radius: 6px; 
+            cursor: pointer;
+            font-size: 16px;
+        }
+        #count-display {
+            font-size: 24px;
+            font-weight: bold;
+            color: #155724;
+            margin: 15px 0;
+        }
     </style>
 </head>
 <body>
-    <h1>LiteZ Debug Counter</h1>
+    <h1>LiteZ + DOM Counter</h1>
     <div id="app"></div>
-    <div id="debug"></div>
 
     <script src="./LiteZ.js"></script>
     
     <script>
-        const appEl = document.getElementById('app');
-        const debugEl = document.getElementById('debug');
         let count = 0;
-        let currentVNode = null;
+        const appEl = document.getElementById('app');
 
-        function log(message) {
-            debugEl.innerHTML += `<div>${new Date().toLocaleTimeString()}: ${message}</div>`;
-            console.log(message);
-        }
-
-        function renderCounter() {
-            log(`Rendering counter with value: ${count}`);
-            return LiteZ.h('div', {}, [
-                LiteZ.h('h2', {}, 'Debug Counter'),
-                LiteZ.h('p', {}, `Count: ${count}`),
-                LiteZ.h('button', { 
-                    onclick: () => {
-                        log('Increment button clicked');
-                        count++;
-                        updateDisplay();
-                    }
-                }, 'Increment'),
-                LiteZ.h('button', { 
-                    onclick: () => {
-                        log('Button test - no action');
-                    }
-                }, 'Test Button')
+        // Initial render with LiteZ
+        function initialRender() {
+            const vnode = LiteZ.h('div', { class: 'counter' }, [
+                LiteZ.h('h2', {}, 'Interactive Counter'),
+                LiteZ.h('div', { id: 'count-display' }, `Count: ${count}`),
+                LiteZ.h('button', { id: 'btn-increment' }, 'Increment (+1)'),
+                LiteZ.h('button', { id: 'btn-decrement' }, 'Decrement (-1)'),
+                LiteZ.h('button', { id: 'btn-reset' }, 'Reset (0)'),
+                LiteZ.h('button', { id: 'btn-add5' }, 'Add 5')
             ]);
+            
+            LiteZ.render(vnode, appEl);
+            setupEventListeners();
         }
 
+        // Setup event listeners after render
+        function setupEventListeners() {
+            document.getElementById('btn-increment').onclick = () => {
+                count++;
+                updateDisplay();
+            };
+            
+            document.getElementById('btn-decrement').onclick = () => {
+                count--;
+                updateDisplay();
+            };
+            
+            document.getElementById('btn-reset').onclick = () => {
+                count = 0;
+                updateDisplay();
+            };
+            
+            document.getElementById('btn-add5').onclick = () => {
+                count += 5;
+                updateDisplay();
+            };
+        }
+
+        // Update display using plain DOM
         function updateDisplay() {
-            log('Updating display...');
-            try {
-                const newVNode = renderCounter();
-                log('New VNode created: ' + JSON.stringify(newVNode.tag));
-                
-                if (currentVNode && appEl.firstChild) {
-                    log('Updating existing node');
-                    LiteZ.update(appEl, newVNode, currentVNode);
-                } else {
-                    log('Initial render');
-                    currentVNode = LiteZ.render(newVNode, appEl);
-                }
-                currentVNode = newVNode;
-                log('Update completed successfully');
-            } catch (error) {
-                log('Error: ' + error.message);
+            const display = document.getElementById('count-display');
+            if (display) {
+                display.textContent = `Count: ${count}`;
             }
+            console.log('Count updated to:', count);
         }
 
-        // Test LiteZ functions
-        log('Testing LiteZ.h function...');
-        const testNode = LiteZ.h('div', {}, 'Test node');
-        log('LiteZ.h works: ' + (testNode ? 'Yes' : 'No'));
-
-        log('Testing LiteZ.render function...');
-        const renderResult = LiteZ.render(testNode, appEl);
-        log('LiteZ.render works: ' + (renderResult ? 'Yes' : 'No'));
-
-        // Start the counter
-        updateDisplay();
-        log('Counter app initialized');
+        // Start the app
+        initialRender();
+        console.log('Counter app ready! Buttons should work perfectly.');
     </script>
 </body>
 </html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>LiteZ Simple Test</title>
+</head>
+<body>
+    <div id="app">Loading...</div>
+
+    <script src="./LiteZ.js"></script>
+    <script>
+        // Ultra-simple test
+        console.log('🧪 Starting ultra-simple test...');
+        
+        // Test 1: Basic state
+        try {
+            const state = LiteZ.state({ message: 'Hello World' });
+            console.log('✅ State test passed:', state.get().message);
+        } catch (e) {
+            console.error('❌ State test failed:', e);
+        }
+        
+        // Test 2: Basic component
+        try {
+            LiteZ.component('test-comp', {
+                template: '<div><h1>It Works! {{ state.message }}</h1></div>',
+                data: () => ({ message: 'Hello from component!' })
+            });
+            console.log('✅ Component registration passed');
+        } catch (e) {
+            console.error('❌ Component registration failed:', e);
+        }
+        
+        // Test 3: Create app
+        try {
+            const app = LiteZ.createApp({
+                template: '<div><test-comp></test-comp></div>'
+            });
+            
+            app.mount('#app');
+            console.log('✅ App mount passed');
+        } catch (e) {
+            console.error('❌ App mount failed:', e);
+            document.getElementById('app').innerHTML = `
+                <div style="color: red; padding: 20px;">
+                    <h1>Error</h1>
+                    <p>${e.message}</p>
+                    <p>Check console for details</p>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>

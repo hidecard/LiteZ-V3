@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <script src="./LiteZ.js"></script> <!-- Assume the code is saved as litez.js -->
+</head>
+<body>
+  <div id="app"></div>
+  <script>
+    const app = LiteZ.createApp({
+      template: `
+        <div>
+          <h1>Count: {{ state.count }}</h1>
+          <button @click="increment">Increment</button>
+        </div>
+      `,
+      data: () => ({ count: 0 }),
+      methods: {
+        increment() {
+          this.state.set('count', this.state.get().count + 1);
+        }
+      }
+    });
+    app.mount('#app');
+  </script>
+</body>
+</html>

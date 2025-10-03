@@ -547,14 +547,14 @@ const LiteZ = {
           if (!node) return null;
           if (node.type === "staticText") return staticNodes.get(node.value) || node.value;
           if (node.type === "dynamicText") return node.value();
-          if (node.type === "if") return node.condition() ? node.children.map((child) => buildVNode(child)).flat() : [];
+          if (node.type === "if") return node.condition() ? node.children.map((child) => buildVNode(child)).filter(Boolean).flat() : [];
           if (node.type === "for") {
             const list = unwrap(this.evaluate(node.list, context.state.get())) || [];
             return list.length > 0
               ? list
                   .map((item, index) => {
                     const childContext = { ...context, state: this.state({ ...context.state.get(), [node.item]: item, index }) };
-                    return node.children.map((child) => buildVNode({ ...child, context: childContext }));
+                    return node.children.map((child) => buildVNode({ ...child, context: childContext })).filter(Boolean);
                   })
                   .flat()
               : [];
@@ -780,12 +780,17 @@ const LiteZ = {
           return null;
         }
  
-        if (typeof node === "string") {
-          const textNode = document.createTextNode(node);
+        if (Array.isArray(node)) {
+          node.forEach(child => this.render(child, container, nonce));
+          return container;
+        }
+
+        if (typeof node === "string" || typeof node === "number") {
+          const textNode = document.createTextNode(String(node));
           container.appendChild(textNode);
           return textNode;
         }
- 
+
         if (!node.tag && !node.type) {
           console.warn("Invalid node structure:", node);
           return null;
@@ -1584,6 +1589,7 @@ createApp({ template, data = () => ({}), methods = {}, computed = {}, on = {}, p
       computed: appComputed,
       on,
       dom: null,
+      currentVNode: null,
       mount(selector) {
         if (typeof document === "undefined") {
           console.warn("Mount called in non-browser environment");
@@ -1594,17 +1600,18 @@ createApp({ template, data = () => ({}), methods = {}, computed = {}, on = {}, p
 
         on.beforeMount?.(appState.get(), appProps.get());
         const node = this.template(context); // Pass context to template
+        this.currentVNode = node;
         this.dom = LiteZ.render(node, container); // Use LiteZ.render directly
         container._component = this;
         LiteZ.applyDirectives(container, appState); // Use LiteZ.applyDirectives
         on.mount?.(appState.get(), appProps.get());
-        
+
         // Watch for state changes and update
         appState.onChange(() => {
           on.beforeUpdate?.(appState.get(), appProps.get());
           const newNode = this.template(context);
-          LiteZ.update(container, newNode, this.dom); // Use LiteZ.update
-          this.dom = newNode;
+          LiteZ.update(container, newNode, this.currentVNode); // Use LiteZ.update with vnode
+          this.currentVNode = newNode;
           on.updated?.(appState.get(), appProps.get());
         });
         return this;
